@@ -1,6 +1,7 @@
 require_relative "boot"
 
 require "rails/all"
+require "clerk"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -15,6 +16,7 @@ module Billetto
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
+    config.autoload_paths << Rails.root.join("app", "domain")
 
     # Configuration for the application, engines, and railties goes here.
     config.middleware.use Clerk::Rack::Middleware

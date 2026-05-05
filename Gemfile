@@ -76,3 +76,5 @@ gem "faker", "~> 3.8", groups: [:development, :test]
 gem "shoulda-matchers", "~> 7.0", group: :test
 
 gem "webmock", "~> 3.26", group: :test
+
+gem "clerk-sdk-ruby", "~> 5.1"

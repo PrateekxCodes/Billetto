@@ -1,0 +1,27 @@
+<div class="container mx-auto px-4 py-8">
+  <h1 class="text-3xl font-bold mb-8 text-center">Upcoming Events</h1>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <% @events.each do |event| %>
+      <div class="bg-white rounded-lg shadow-md overflow-hidden border border-gray-200">
+        <% if event.image_url.present? %>
+          <img src="<%= event.image_url %>" alt="<%= event.title %>" class="w-full h-48 object-cover">
+        <% else %>
+          <div class="w-full h-48 bg-gray-100 flex items-center justify-center text-gray-400">
+            No image available
+          </div>
+        <% end %>
+
+        <div class="p-4">
+          <h2 class="text-xl font-semibold mb-2 line-clamp-2"><%= event.title %></h2>
+          <p class="text-blue-600 font-medium mb-3">
+            <%= event.start_date.strftime("%B %d, %Y at %I:%M %p") %>
+          </p>
+          <p class="text-gray-600 text-sm line-clamp-3">
+            <%= event.description %>
+          </p>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

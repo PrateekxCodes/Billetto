@@ -7,8 +7,6 @@ module Authenticated
   end
 
   def current_user_id
-    # In a real app, we'd use the Clerk middleware to populate this.
-    # For this exercise, we'll read it from the Clerk session.
     request.env['clerk.session_claims']&.dig('sub')
   end
 

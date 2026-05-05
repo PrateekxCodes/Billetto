@@ -9,7 +9,7 @@ class ApplicationSubscriptions
     end
 
     # Global handlers (like stream linking)
-    @event_store.subscribe(to: [Fact]) do |event|
+    @event_store.subscribe(to: [Voting::EventUpvoted, Voting::EventDownvoted]) do |event|
       if event.respond_to?(:stream_names)
         event.stream_names.each do |stream_name|
           @event_store.link(event.event_id, stream_name: stream_name)

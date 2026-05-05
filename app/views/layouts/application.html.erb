@@ -23,9 +23,41 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <main class="container mx-auto mt-28 px-5 flex">
+  <body class="bg-gray-50">
+    <header class="bg-white shadow-sm fixed top-0 w-full z-10">
+      <div class="container mx-auto px-5 py-4 flex justify-between items-center">
+        <a href="/" class="text-2xl font-bold text-blue-600">Billetto Voting</a>
+        <div id="clerk-auth">
+          <%# Clerk components will be injected here if we were using their JS components %>
+          <div id="user-button"></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container mx-auto mt-24 px-5">
       <%= yield %>
     </main>
+
+    <script
+      async
+      crossorigin="anonymous"
+      data-clerk-publishable-key="<%= ENV['CLERK_PUBLISHABLE_KEY'] %>"
+      src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"
+      type="text/javascript"
+    ></script>
+
+    <script>
+      window.addEventListener('load', async function () {
+        await Clerk.load();
+
+        if (Clerk.user) {
+          Clerk.mountUserButton(document.getElementById('user-button'));
+        } else {
+          // You could mount a SignIn button here, or just let the redirect handle it
+          const signInDiv = document.getElementById('clerk-auth');
+          signInDiv.innerHTML = '<a href="https://accounts.clerk.com/sign-in" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">Sign In</a>';
+        }
+      });
+    </script>
   </body>
 </html>

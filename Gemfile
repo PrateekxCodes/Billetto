@@ -77,8 +77,10 @@ gem "shoulda-matchers", "~> 7.0", group: :test
 
 gem "webmock", "~> 3.26", group: :test
 
-gem "clerk-sdk-ruby", "~> 5.1"
+gem "clerk-sdk-ruby", "~> 5.1", require: "clerk"
 
 gem "rails_event_store", "~> 2.18"
 
 gem "annotaterb", group: :development
+
+gem "dotenv-rails", "~> 3.2"

@@ -17,7 +17,10 @@ module Billetto
     attr_reader :client
 
     def default_client
-      Client.new(api_key: Rails.application.credentials.dig(:billetto, :api_key))
+      Client.new(
+        api_key_id: ENV['BILLETTO_ACCESS_KEY_ID'],
+        api_key_secret: ENV['BILLETTO_ACCESS_KEY_SECRET']
+      )
     end
 
     def persist_event(data)

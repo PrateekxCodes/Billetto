@@ -2,44 +2,56 @@ module Billetto
   class Client
     Error = Class.new(StandardError)
 
-    BASE_URL = 'https://api.billetto.com/v3'
+    BASE_URL = 'https://billetto.dk'
 
-    def initialize(api_key:)
-      @api_key = api_key
+    def initialize(api_key_id:, api_key_secret:)
+      @api_key_id = api_key_id
+      @api_key_secret = api_key_secret
     end
 
     def fetch_events
-      response = connection.get('/v3/public/events')
-      
-      unless response.success?
-        raise Error, "Failed to fetch events: #{response.status}"
+      organiser_events = []
+      public_events = []
+
+      # Fetch organiser events
+      response = connection.get('/api/v3/organiser/events')
+      if response.success?
+        organiser_events = parse_response(response.body)
       end
 
-      parse_response(response.body)
+      # Fetch public events
+      response = connection.get('/api/v3/public/events')
+      if response.success?
+        public_events = parse_response(response.body)
+      end
+
+      # Combine and deduplicate by ID
+      (organiser_events + public_events).uniq { |e| e[:id] }
     rescue Faraday::Error => e
       raise Error, "Connection error: #{e.message}"
     end
 
     private
 
-    attr_reader :api_key
+    attr_reader :api_key_id, :api_key_secret
 
     def connection
-      @connection ||= Faraday.new(url: 'https://api.billetto.com') do |conn|
-        conn.headers['X-API-KEY'] = api_key
+      @connection ||= Faraday.new(url: BASE_URL) do |conn|
+        conn.headers['Api-Keypair'] = "#{api_key_id}:#{api_key_secret}"
         conn.adapter Faraday.default_adapter
       end
     end
 
     def parse_response(body)
       data = JSON.parse(body, symbolize_names: true)
-      data[:data].map do |event|
+      events = data[:data] || []
+      events.map do |event|
         {
           id: event[:id],
-          title: event[:attributes][:title],
-          start_date: event[:attributes][:start_date],
-          image_url: event[:attributes][:image_url],
-          description: event[:attributes][:description]
+          title: event[:title] || event[:name] || "Untitled Event",
+          start_date: event[:startdate] || event[:starts_at] || Time.current,
+          image_url: event[:image_link] || event[:image_url],
+          description: event[:description] || ""
         }
       end
     end

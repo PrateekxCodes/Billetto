@@ -39,8 +39,20 @@
 # OS generated files
 .DS_Store
 .DS_Store?
-atouch-?
+._*
 .Spotlight-V100
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# SQLite databases
+/db/*.sqlite3
+/db/*.sqlite3-journal
+/db/*.sqlite3-wal
+
+# Coverage
+/coverage/
+
+# Local configuration
+/.env.local
+/.env.*.local

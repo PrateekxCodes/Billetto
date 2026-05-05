@@ -13,7 +13,7 @@ module Voting
 
     def call(event)
       event_id = event.data.fetch(:event_id)
-      
+
       ApplicationRecord.transaction do
         record = VoteCount.find_or_initialize_by(event_id: event_id)
         record.with_lock do

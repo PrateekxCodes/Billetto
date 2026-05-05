@@ -11,27 +11,29 @@ RSpec.describe "VotingFlow", type: :system do
     )
   end
 
-  it "shows 'Sign in to vote' for guests" do
+  it "shows 'Sign In' button for guests on homepage" do
     visit root_path
-    expect(page).to have_content('Sign in to vote')
-    expect(page).to have_button(disabled: true)
+    expect(page).to have_button('Sign In')
+  end
+
+  it "restricts voting for guests on the event page by prompting to sign in" do
+    visit event_path(@event)
+    expect(page).not_to have_button('Upvote')
+    expect(page).not_to have_button('Downvote')
+    expect(page).to have_button('Sign In to Vote')
   end
 
   it "allows an authenticated user to upvote" do
-    # Mock authentication in the system test
     allow_any_instance_of(Authenticated).to receive(:current_user_id).and_return('user_browser_123')
     allow_any_instance_of(Authenticated).to receive(:user_signed_in?).and_return(true)
 
     visit root_path
-    
-    expect(page).to have_content('User: user_browser_123')
-    
-    within(".bg-white", text: 'Awesome Browser Event') do
-      # Find the upvote button (it's the first one in my view)
-      first('button[type="submit"]').click
-    end
+
+    click_on 'Awesome Browser Event'
+
+    click_button 'Upvote'
 
     expect(page).to have_content('Vote recorded!')
-    expect(page).to have_content('1') # Upvote count incremented
+    expect(page).to have_content('Net Votes: 1')
   end
 end

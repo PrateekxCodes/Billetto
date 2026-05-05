@@ -1,0 +1,29 @@
+<p><%= link_to "&larr; Back to Events".html_safe, events_path %></p>
+
+<h1><%= @event.title %></h1>
+<p><strong>Date:</strong> <%= @event.start_date.strftime("%B %d, %Y %H:%M") %></p>
+
+<% if @event.image_url.present? %>
+  <img src="<%= @event.image_url %>" alt="<%= @event.title %>" style="max-width: 400px; display: block; margin-bottom: 20px;" />
+<% end %>
+
+<p><%= @event.description %></p>
+
+<% if @event.url.present? %>
+  <p><a href="<%= @event.url %>" target="_blank">Book Tickets Externally</a></p>
+<% end %>
+
+<hr />
+
+<h3>Vote on this Event</h3>
+<% current_score = @vote_count ? (@vote_count.upvotes.to_i - @vote_count.downvotes.to_i) : 0 %>
+<p><strong>Net Votes:</strong> <%= current_score %></p>
+
+<div style="display: flex; gap: 10px;">
+  <% if user_signed_in? %>
+    <%= button_to "Upvote", event_votes_path(@event), params: { type: "upvote" }, method: :post, form: { class: "clerk-authenticated-form" } %>
+    <%= button_to "Downvote", event_votes_path(@event), params: { type: "downvote" }, method: :post, form: { class: "clerk-authenticated-form" } %>
+  <% else %>
+    <button onclick="triggerLogin()">Sign In to Vote</button>
+  <% end %>
+</div>

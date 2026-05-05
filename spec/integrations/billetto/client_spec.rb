@@ -6,7 +6,7 @@ RSpec.describe Billetto::Client do
   let(:client) { described_class.new(api_key_id: api_key_id, api_key_secret: api_key_secret) }
 
   describe '#fetch_events' do
-    let(:url) { 'https://billetto.dk/api/v3/organiser/events' }
+    let(:url) { 'https://billetto.dk/api/v3/public/events?limit=100' }
     let(:response_body) do
       {
         data: [
@@ -35,10 +35,15 @@ RSpec.describe Billetto::Client do
 
     it 'raises an error when the request fails' do
       stub_request(:get, url).to_return(status: 500)
-      # Public events fallback will also be attempted
-      stub_request(:get, 'https://billetto.dk/api/v3/public/events').to_return(status: 500)
-      
+
       expect { client.fetch_events }.to raise_error(Billetto::Client::Error)
+    end
+
+    it 'skips events missing required attributes' do
+      stub_request(:get, url)
+        .to_return(status: 200, body: { data: [ { id: 'missing-title', attributes: { start_date: '2026-10-10T10:00:00Z' } } ] }.to_json)
+
+      expect(client.fetch_events).to be_empty
     end
   end
 end

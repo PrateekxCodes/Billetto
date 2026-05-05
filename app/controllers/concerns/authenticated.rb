@@ -7,7 +7,7 @@ module Authenticated
   end
 
   def current_user_id
-    request.env['clerk.session_claims']&.dig('sub')
+    clerk.user_id
   end
 
   def user_signed_in?

@@ -9,7 +9,7 @@ RSpec.describe "Events", type: :request do
         start_date: Time.current + 1.day,
         description: 'Testing description'
       )
-      
+
       get events_path
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('Future Event')

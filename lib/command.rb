@@ -4,6 +4,12 @@ module Command
     include ActiveModel::Model
     include ActiveModel::Attributes
 
+    class_methods do
+      def subscriptions
+        {}
+      end
+    end
+
     def call
       raise NotImplementedError
     end

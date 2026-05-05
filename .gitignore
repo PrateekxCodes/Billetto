@@ -56,3 +56,6 @@ Thumbs.db
 # Local configuration
 /.env.local
 /.env.*.local
+
+/app/assets/builds/*
+!/app/assets/builds/.keep

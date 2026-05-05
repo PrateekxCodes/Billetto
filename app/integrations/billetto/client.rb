@@ -2,7 +2,7 @@ module Billetto
   class Client
     Error = Class.new(StandardError)
 
-    BASE_URL = 'https://billetto.dk'
+    BASE_URL = "https://billetto.dk"
 
     def initialize(api_key_id:, api_key_secret:)
       @api_key_id = api_key_id
@@ -10,25 +10,14 @@ module Billetto
     end
 
     def fetch_events
-      organiser_events = []
-      public_events = []
+      response = connection.get("/api/v3/public/events", { limit: 100 })
+      raise Error, "Billetto API returned #{response.status}" unless response.success?
 
-      # Fetch organiser events
-      response = connection.get('/api/v3/organiser/events')
-      if response.success?
-        organiser_events = parse_response(response.body)
-      end
-
-      # Fetch public events
-      response = connection.get('/api/v3/public/events')
-      if response.success?
-        public_events = parse_response(response.body)
-      end
-
-      # Combine and deduplicate by ID
-      (organiser_events + public_events).uniq { |e| e[:id] }
-    rescue Faraday::Error => e
-      raise Error, "Connection error: #{e.message}"
+      parse_response(response.body)
+    rescue Faraday::Error => error
+      raise Error, "Billetto API connection error: #{error.message}"
+    rescue JSON::ParserError => error
+      raise Error, "Billetto API returned invalid JSON: #{error.message}"
     end
 
     private
@@ -37,7 +26,7 @@ module Billetto
 
     def connection
       @connection ||= Faraday.new(url: BASE_URL) do |conn|
-        conn.headers['Api-Keypair'] = "#{api_key_id}:#{api_key_secret}"
+        conn.headers["Api-Keypair"] = "#{api_key_id}:#{api_key_secret}"
         conn.adapter Faraday.default_adapter
       end
     end
@@ -45,14 +34,18 @@ module Billetto
     def parse_response(body)
       data = JSON.parse(body, symbolize_names: true)
       events = data[:data] || []
-      events.map do |event|
-        {
+      events.filter_map do |event|
+        attrs = event[:attributes] || event
+        mapped = {
           id: event[:id],
-          title: event[:title] || event[:name] || "Untitled Event",
-          start_date: event[:startdate] || event[:starts_at] || Time.current,
-          image_url: event[:image_link] || event[:image_url],
-          description: event[:description] || ""
+          title: attrs[:title] || attrs[:name],
+          start_date: attrs[:startdate] || attrs[:starts_at] || attrs[:start_date],
+          image_url: attrs[:image_link] || attrs[:image_url],
+          description: attrs[:description] || "",
+          url: attrs[:url] || attrs[:public_url]
         }
+
+        mapped if mapped.values_at(:id, :title, :start_date).all?(&:present?)
       end
     end
   end

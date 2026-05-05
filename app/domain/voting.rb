@@ -1,4 +1,17 @@
 module Voting
+  def self.subscriptions
+    [
+      Voting::VoteCountReadModel.subscriptions
+    ].reduce(&:merge)
+  end
+
+  def self.commands
+    [
+      Upvote,
+      Downvote
+    ]
+  end
+
   class EventUpvoted < Fact
     SCHEMA = {
       event_id: String,
@@ -6,7 +19,7 @@ module Voting
     }.freeze
 
     def stream_names
-      ["Event$#{data.fetch(:event_id)}", "User$#{data.fetch(:user_id)}"]
+      [ "Event$#{data.fetch(:event_id)}", "User$#{data.fetch(:user_id)}" ]
     end
   end
 
@@ -17,13 +30,7 @@ module Voting
     }.freeze
 
     def stream_names
-      ["Event$#{data.fetch(:event_id)}", "User$#{data.fetch(:user_id)}"]
+      [ "Event$#{data.fetch(:event_id)}", "User$#{data.fetch(:user_id)}" ]
     end
-  end
-
-  def self.subscriptions
-    [
-      Voting::VoteCountReadModel.subscriptions
-    ].reduce(&:merge)
   end
 end

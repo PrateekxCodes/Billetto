@@ -7,9 +7,14 @@
 #  image_url   :string
 #  start_date  :datetime
 #  title       :string
+#  url         :string
 #  created_at  :datetime         not null
 #  updated_at  :datetime         not null
 #  billetto_id :string
+#
+# Indexes
+#
+#  index_events_on_billetto_id  (billetto_id) UNIQUE
 #
 require 'rails_helper'
 

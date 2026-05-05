@@ -1,3 +1,16 @@
+# == Schema Information
+#
+# Table name: events
+#
+#  id          :bigint           not null, primary key
+#  description :text
+#  image_url   :string
+#  start_date  :datetime
+#  title       :string
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  billetto_id :string
+#
 FactoryBot.define do
   factory :event do
     title { "MyString" }

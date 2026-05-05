@@ -2,10 +2,12 @@ class VotesController < ApplicationController
   before_action :authenticate_user!
 
   def create
+    event = Event.find(params[:event_id])
+    
     command = if params[:type] == 'upvote'
-                Voting::UpvoteEvent.new(event_id: params[:event_id], user_id: current_user_id)
+                Voting::UpvoteEvent.new(event_id: event.billetto_id, user_id: current_user_id)
               else
-                Voting::DownvoteEvent.new(event_id: params[:event_id], user_id: current_user_id)
+                Voting::DownvoteEvent.new(event_id: event.billetto_id, user_id: current_user_id)
               end
 
     if command.valid?

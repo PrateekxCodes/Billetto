@@ -1,42 +1,112 @@
-# Billetto Rails Engineer Test
+# Billetto Rails Engineer Test - Events & Voting
 
-## Setup Instructions
+A Ruby on Rails application that ingests event data from the Billetto API and implements an event-driven voting system using Rails Event Store and Clerk.com authentication.
 
-1. **Prerequisites**: Ruby 4.0.3, Rails 8.1.3, PostgreSQL.
-2. **Installation**:
+## Table of Contents
+- [Objective](#objective)
+- [Architecture & Tech Stack](#architecture--tech-stack)
+  - [Core Technologies](#core-technologies)
+  - [Design Choices](#design-choices)
+- [Setup Guide](#setup-guide)
+- [Data Ingestion](#data-ingestion)
+- [Running Tests](#running-tests)
+- [Rails Event Store Setup](#rails-event-store-setup)
+
+---
+
+## Objective
+The goal of this project is to demonstrate:
+1. **API Integration**: Fetching and persisting data from the Billetto Public Events API.
+2. **Event-Driven Architecture**: Using Rails Event Store (RES) to handle voting logic.
+3. **Modern Authentication**: Integrating Clerk.com for secure user management.
+4. **Testing**: Comprehensive coverage with RSpec, including model, request, and system (E2E) tests.
+
+---
+
+## Architecture & Tech Stack
+
+### Core Technologies
+- **Ruby 4.0.3**
+- **Rails 8.1.3**
+- **PostgreSQL** (Primary database)
+- **Rails Event Store (RES)** (Domain event logging and stream management)
+- **Clerk.com** (User authentication)
+- **RSpec** (Testing framework)
+
+### Design Choices
+- **Command Bus Pattern**: Voting logic is encapsulated in `Voting::Upvote` and `Voting::Downvote` commands. This keeps controllers thin and ensures business logic is validated and executed consistently.
+- **Event Sourcing (Lite)**: Instead of just updating a counter in a database, every vote is recorded as an immutable event (`Voting::EventUpvoted`). This provides a perfect audit trail.
+- **Read Models (Projections)**: To maintain high performance, we use a `VoteCount` read model. It listens for voting events and updates a standard SQL table for fast retrieval on the listing page.
+- **Multi-Streaming**: Events are linked to both `Event$ID` and `User$ID` streams, allowing us to easily check "What has happened to this event?" and "What has this user done?".
+
+---
+
+## Setup Guide
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd billetto
+   ```
+
+2. **Install Dependencies**
    ```bash
    bundle install
-   rails db:create db:migrate
    ```
-3. **Environment Variables**:
-   Create a `.env` file or set the following:
-   - `CLERK_SECRET_KEY`: Your Clerk Secret Key.
-   - `CLERK_PUBLISHABLE_KEY`: Your Clerk Publishable Key.
-   - `BILLETTO_ACCESS_KEY_ID`: Your Billetto API key ID.
-   - `BILLETTO_ACCESS_KEY_SECRET`: Your Billetto API key secret.
-4. **Data Ingestion**:
-   To fetch events from Billetto:
+
+3. **Database Setup**
+   Ensure PostgreSQL is running, then:
    ```bash
-   rails runner "Billetto::Ingestor.new.ingest"
+   rails db:prepare
    ```
-5. **Running Tests**:
+
+4. **Environment Configuration**
+   Create a `.env` file in the root directory with your keys:
    ```bash
-   bundle exec rspec
+   # Clerk.com Configuration
+   CLERK_PUBLISHABLE_KEY=pk_test_...
+   CLERK_SECRET_KEY=sk_test_...
+
+   # Billetto API Configuration
+   BILLETTO_ACCESS_KEY_ID=...
+   BILLETTO_ACCESS_KEY_SECRET=...
    ```
 
-## Design Choices & Assumptions
+5. **Start the Server**
+   ```bash
+   bin/dev
+   ```
 
-### Architecture
-- **Event-Driven Voting**: Votes are treated as domain events (`EventUpvoted`, `EventDownvoted`) in Rails Event Store. This ensures a perfect audit trail and allows for easy expansion (e.g., adding user reputation or fraud detection later).
-- **Read Model**: A `VoteCount` table acts as a projection of the voting events. This allows for extremely fast reads on the event listing page without querying the event store every time.
-- **Command Bus**: All voting logic is encapsulated in self-executing commands (`Voting::Upvote`, `Voting::Downvote`) and dispatched through the application command bus, keeping controllers thin and preserving the domain command boundary.
-- **API Ingestion**: Decoupled into `Billetto::Client` (network) and `Billetto::Ingestor` (persistence).
+---
 
-### Assumptions
-- **User IDs**: I assume Clerk User IDs are strings and used them as the identifier in the Event Store.
-- **Billetto API**: I assumed the list-public-events endpoint follows the structure in the documentation. I implemented a basic mapping for title, date, image, and description.
-- **Authentication**: Voting is restricted to logged-in users. The UI disables buttons for guests, and the controller enforces it.
+## Data Ingestion
+To fetch the latest events from the Billetto API and populate your local database:
+```bash
+rails runner "Billetto::Ingestor.new.ingest"
+```
+*This task maps API attributes (title, date, image, description) to the local `Event` model and handles basic data validation.*
 
-### Notes
-- Clerk sign-in/sign-up/sign-out are mounted with Clerk.js. Vote forms attach the active Clerk session token to POST requests so Rails can authenticate the request server-side through `clerk-sdk-ruby`.
-- Ingestion is currently a manual runner task, but would typically be a cron job or background worker.
+---
+
+## Running Tests
+The project uses RSpec for testing.
+```bash
+# Run all tests
+bundle exec rspec
+
+# Run specific categories
+bundle exec rspec spec/models   # Model validations
+bundle exec rspec spec/requests # API/Controller specs
+bundle exec rspec spec/system   # Browser-based E2E tests
+bundle exec rspec spec/domain   # Business logic & Event Store specs
+```
+
+---
+
+## Rails Event Store Setup
+
+The project uses Rails Event Store 2.18. Key configuration details:
+- **Initializer**: `config/initializers/rails_event_store.rb` sets up the `Client` and the `CommandBus`.
+- **Subscriptions**: `lib/application_subscriptions.rb` registers the `VoteCountReadModel` to listen for voting events.
+- **Schema**: Standard RES tables (`event_store_events` and `event_store_events_in_streams`) are used for event persistence.
+- **Validation**: All events inherit from a base `Fact` class (`app/domain/fact.rb`) which enforces a strict schema for event data.

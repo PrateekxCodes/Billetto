@@ -12,8 +12,10 @@
     <p><%= event.description %></p>
     
     <% vote_count = @vote_counts[event.billetto_id] %>
-    <% current_score = vote_count ? (vote_count.upvotes.to_i - vote_count.downvotes.to_i) : 0 %>
-    <p><strong>Total Votes:</strong> <%= current_score %></p>
+    <% upvotes = vote_count&.upvotes.to_i %>
+    <% downvotes = vote_count&.downvotes.to_i %>
+    <% net_score = upvotes - downvotes %>
+    <p><strong>Votes:</strong> <%= net_score %> (<%= upvotes %> up / <%= downvotes %> down)</p>
     
     <p><%= link_to "View Details", event_path(event) %></p>
   </div>

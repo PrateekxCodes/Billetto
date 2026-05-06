@@ -16,8 +16,10 @@
 <hr />
 
 <h3>Vote on this Event</h3>
-<% current_score = @vote_count ? (@vote_count.upvotes.to_i - @vote_count.downvotes.to_i) : 0 %>
-<p><strong>Net Votes:</strong> <%= current_score %></p>
+<% upvotes = @vote_count&.upvotes.to_i %>
+<% downvotes = @vote_count&.downvotes.to_i %>
+<% net_score = upvotes - downvotes %>
+<p><strong>Votes:</strong> <%= net_score %> (<%= upvotes %> up / <%= downvotes %> down)</p>
 
 <div style="display: flex; gap: 10px;">
   <% if user_signed_in? %>
